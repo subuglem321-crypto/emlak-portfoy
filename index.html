@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emlak Portföy Haritası - 9/B Projesi</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #0f2744;
+      color: white;
+      padding: 16px 24px;
+    }
+    .kutu {
+      max-width: 960px;
+      margin: 24px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    #harita {
+      height: 380px;
+      width: 100%;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      margin-top: 12px;
+    }
+    .detay-karti {
+      background: #f8fafc;
+      border-left: 5px solid #0d9488;
+      padding: 14px;
+      border-radius: 6px;
+      margin-top: 14px;
+    }
+    .gizli {
+      display: none;
+    }
+    button.aksiyon {
+      background: #0d9488;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    input {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>Özel Emlak Portföy Sistemi (Canlı Harita Prototipi)</h2>
+    <small>9/B Proje Tasarımı ve Uygulamaları</small>
+  </header>
+
+  <div class="kutu" id="girisEkrani">
+    <h3>Çalışan Girişi</h3>
+    <p>Sadece yetkili personel içindir. (Örnek şifre: <b>emlak9b</b>)</p>
+    <input type="password" id="sifreInput" placeholder="Şifreyi yazın" />
+    <button class="aksiyon" onclick="girisYap()">Giriş Yap</button>
+    <p id="hataMesaji" style="color: #dc2626;"></p>
+  </div>
+
+  <div class="kutu gizli" id="anaEkran">
+    <h3>Bölge Portföy Haritası</h3>
+    <p>Haritadaki işaretçilere tıklayarak mülk bilgilerini görebilirsin:</p>
+
+    <div id="harita"></div>
+
+    <div class="detay-karti" id="detayKarti">
+      <b>Mülk Bilgisi:</b> Haritadaki bir işarete tıkla.
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let haritaKuruldu = false;
+
+    const portfoyler = [
+      {
+        lat: 39.3192,
+        lng: 26.6969,
+        baslik: "Satılık 3+1 Daire (Ev)",
+        alan: "130 m²",
+        fiyat: "4.100.000 TL",
+        sahip: "Ahmet Yılmaz (0532 000 00 01)",
+        emlakci: "Elif Kaya (0541 000 00 02)"
+      },
+      {
+        lat: 39.3145,
+        lng: 26.7040,
+        baslik: "İmarlı Arsa",
+        alan: "420 m²",
+        fiyat: "2.850.000 TL",
+        sahip: "Mehmet Demir (0533 000 00 03)",
+        emlakci: "Beren Yıldız (0542 000 00 04)"
+      },
+      {
+        lat: 39.3228,
+        lng: 26.6915,
+        baslik: "Cadde Üstü Kiralık Dükkan",
+        alan: "85 m²",
+        fiyat: "28.000 TL / Ay",
+        sahip: "Ayşe Kara (0535 000 00 05)",
+        emlakci: "Caner Öz (0543 000 00 06)"
+      }
+    ];
+
+    function girisYap() {
+      const girilen = document.getElementById("sifreInput").value;
+      if (girilen === "emlak9b") {
+        document.getElementById("girisEkrani").classList.add("gizli");
+        document.getElementById("anaEkran").classList.remove("gizli");
+        if (!haritaKuruldu) {
+          haritayiBaslat();
+          haritaKuruldu = true;
+        }
+      } else {
+        document.getElementById("hataMesaji").innerText = "Hatalı şifre! Örnek şifre: emlak9b";
+      }
+    }
+
+    function haritayiBaslat() {
+      const map = L.map("harita").setView([39.3185, 26.6975], 14);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap katkıda bulunanlar"
+      }).addTo(map);
+
+      portfoyler.forEach((m) => {
+        const marker = L.marker([m.lat, m.lng]).addTo(map);
+        marker.bindPopup(`<b>${m.baslik}</b><br>${m.fiyat}`);
+        marker.on("click", () => {
+          document.getElementById("detayKarti").innerHTML = `
+            <h4>${m.baslik}</h4>
+            <p><b>Metrekare:</b> ${m.alan}</p>
+            <p><b>Fiyat:</b> ${m.fiyat}</p>
+            <p><b>Mülk Sahibi:</b> ${m.sahip}</p>
+            <p><b>Sorumlu Emlakçı:</b> ${m.emlakci}</p>
+          `;
+        });
+      });
+
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 200);
+    }
+  </script>
+
+</body>
+</html>
